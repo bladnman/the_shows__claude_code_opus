@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String?  @unique
+  sessionId String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  shows Show[]
+}
+
+model Show {
+  id          String   @id @default(cuid())
+  tmdbId      Int      @unique
+  mediaType   String   // "movie" or "tv"
+  title       String
+  posterPath  String?
+  releaseDate String?
+  overview    String?
+  
+  // User-specific data
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Collections
+  watchlist   Boolean  @default(false)
+  watched     Boolean  @default(false)
+  rating      Float?   // User rating 0-10
+  interest    String?  // "high", "medium", "low"
+  
+  // Timestamps
+  addedAt     DateTime @default(now())
+  watchedAt   DateTime?
+  ratedAt     DateTime?
+  updatedAt   DateTime @updatedAt
+  
+  @@unique([userId, tmdbId])
+  @@index([userId])
+  @@index([tmdbId])
+}
+
+model CachedResponse {
+  id         String   @id @default(cuid())
+  endpoint   String
+  params     String   // JSON string of params
+  response   String   // JSON string of response
+  ttl        Int      // Time to live in seconds
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+  
+  @@unique([endpoint, params])
+  @@index([expiresAt])
+}
