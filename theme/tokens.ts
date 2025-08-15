@@ -1,5 +1,6 @@
 export const tokens = {
   colors: {
+    accent: '#FF6600',
     primary: {
       50: 'hsl(210 40% 98%)',
       100: 'hsl(210 40% 96%)',
@@ -27,7 +28,7 @@ export const tokens = {
       DEFAULT: 'hsl(280 40% 40%)',
     },
     background: {
-      DEFAULT: 'hsl(0 0% 100%)',
+      DEFAULT: 'hsl(224 71% 4%)',
       dark: 'hsl(224 71% 4%)',
     },
     foreground: {
