@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { ExternalLink } from 'lucide-react';
 
@@ -9,21 +12,46 @@ interface Provider {
 }
 
 interface WhereToWatchProps {
-  providers?: {
+  showId: string;
+  type: 'movie' | 'tv';
+}
+
+export default function WhereToWatch({ showId, type }: WhereToWatchProps) {
+  const [providers, setProviders] = useState<{
     flatrate?: Provider[];
     rent?: Provider[];
     buy?: Provider[];
-  };
-}
-
-export default function WhereToWatch({ providers }: WhereToWatchProps) {
-  if (!providers || (!providers.flatrate?.length && !providers.rent?.length && !providers.buy?.length)) {
+  }>({});
+  const [loading, setLoading] = useState(true);
+  
+  useEffect(() => {
+    const fetchProviders = async () => {
+      try {
+        const tmdbApiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY || '7d621a3d1e24addb7b6ea9bf8117e683';
+        const response = await fetch(
+          `https://api.themoviedb.org/3/${type}/${showId}/watch/providers?api_key=${tmdbApiKey}`
+        );
+        if (response.ok) {
+          const data = await response.json();
+          setProviders(data.results?.US || {});
+        }
+      } catch (error) {
+        console.error('Error fetching providers:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchProviders();
+  }, [showId, type]);
+  
+  if (loading || (!providers.flatrate?.length && !providers.rent?.length && !providers.buy?.length)) {
     return null;
   }
   
-  const renderProviders = (items: Provider[], type: string) => (
+  const renderProviders = (items: Provider[], providerType: string) => (
     <div className="mb-4">
-      <h3 className="text-sm text-gray-400 mb-2">{type}</h3>
+      <h3 className="text-sm text-gray-400 mb-2">{providerType}</h3>
       <div className="flex flex-wrap gap-2">
         {items.map((provider) => (
           <a

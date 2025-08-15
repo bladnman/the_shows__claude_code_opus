@@ -3,55 +3,36 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 224 71% 4%;
-    --card: 0 0% 100%;
-    --card-foreground: 224 71% 4%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 224 71% 4%;
-    --primary: 210 40% 40%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 280 40% 40%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96%;
-    --accent-foreground: 224 71% 4%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 215 20.2% 65.1%;
-    --radius: 0.5rem;
+  * {
+    @apply border-border;
   }
   
-  .dark {
-    --background: 224 71% 4%;
-    --foreground: 213 31% 91%;
-    --card: 224 71% 4%;
-    --card-foreground: 213 31% 91%;
-    --popover: 224 71% 4%;
-    --popover-foreground: 213 31% 91%;
-    --primary: 210 40% 60%;
-    --primary-foreground: 224 71% 4%;
-    --secondary: 280 40% 60%;
-    --secondary-foreground: 224 71% 4%;
-    --muted: 224 71% 10%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 224 71% 10%;
-    --accent-foreground: 213 31% 91%;
-    --destructive: 0 62% 30%;
-    --destructive-foreground: 213 31% 91%;
-    --border: 224 71% 15%;
-    --input: 224 71% 15%;
-    --ring: 210 40% 40%;
+  html {
+    @apply bg-black;
+  }
+  
+  body {
+    @apply bg-black text-white min-h-screen;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
 }
 
-@layer base {
-  body {
-    @apply bg-background text-foreground;
-    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+  
+  .scrollbar-thumb-gray-600::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+  }
+  
+  .scrollbar-thumb-gray-600::-webkit-scrollbar-thumb {
+    background-color: rgb(75 85 99);
+    border-radius: 4px;
+  }
+  
+  .scrollbar-thumb-gray-600::-webkit-scrollbar-track {
+    background-color: transparent;
   }
 }

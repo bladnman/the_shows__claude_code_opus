@@ -14,16 +14,17 @@ interface CastMember {
 
 interface CastSectionProps {
   showId: string;
+  type: 'movie' | 'tv';
 }
 
-export default function CastSection({ showId }: CastSectionProps) {
+export default function CastSection({ showId, type }: CastSectionProps) {
   const [cast, setCast] = useState<CastMember[]>([]);
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
     const fetchCast = async () => {
       try {
-        const response = await fetch(`/api/shows/${showId}/cast`);
+        const response = await fetch(`/api/shows/${showId}/cast?type=${type}`);
         if (response.ok) {
           const data = await response.json();
           setCast(data.slice(0, 10));

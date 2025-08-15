@@ -16,16 +16,17 @@ interface Season {
 
 interface SeasonsSectionProps {
   showId: string;
+  type: 'movie' | 'tv';
 }
 
-export default function SeasonsSection({ showId }: SeasonsSectionProps) {
+export default function SeasonsSection({ showId, type }: SeasonsSectionProps) {
   const [seasons, setSeasons] = useState<Season[]>([]);
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
     const fetchSeasons = async () => {
       try {
-        const response = await fetch(`/api/shows/${showId}/seasons`);
+        const response = await fetch(`/api/shows/${showId}/seasons?type=${type}`);
         if (response.ok) {
           const data = await response.json();
           setSeasons(data);
@@ -75,7 +76,7 @@ export default function SeasonsSection({ showId }: SeasonsSectionProps) {
           return (
             <Link
               key={season.id}
-              href={`/show-detail/${showId}/season/${season.season_number}`}
+              href={`/show-details/tv/${showId}/season/${season.season_number}`}
               className="flex-shrink-0 group"
             >
               <div className="relative w-48 h-72 rounded-lg overflow-hidden bg-gray-800">

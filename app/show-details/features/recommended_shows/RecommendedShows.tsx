@@ -14,16 +14,17 @@ interface Show {
 
 interface RecommendedShowsProps {
   showId: string;
+  type: 'movie' | 'tv';
 }
 
-export default function RecommendedShows({ showId }: RecommendedShowsProps) {
+export default function RecommendedShows({ showId, type }: RecommendedShowsProps) {
   const [shows, setShows] = useState<Show[]>([]);
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
     const fetchRecommendations = async () => {
       try {
-        const response = await fetch(`/api/shows/${showId}/recommendations`);
+        const response = await fetch(`/api/shows/${showId}/recommendations?type=${type}`);
         if (response.ok) {
           const data = await response.json();
           setShows(data.results?.slice(0, 8) || []);
@@ -63,7 +64,7 @@ export default function RecommendedShows({ showId }: RecommendedShowsProps) {
           return (
             <Link
               key={show.id}
-              href={`/show-detail/${show.id}`}
+              href={`/show-details/${type}/${show.id}`}
               className="flex-shrink-0 group relative"
             >
               <div className="relative w-36 h-54 rounded-lg overflow-hidden bg-gray-800">

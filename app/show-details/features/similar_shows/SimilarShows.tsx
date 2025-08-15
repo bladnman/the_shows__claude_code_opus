@@ -14,16 +14,17 @@ interface Show {
 
 interface SimilarShowsProps {
   showId: string;
+  type: 'movie' | 'tv';
 }
 
-export default function SimilarShows({ showId }: SimilarShowsProps) {
+export default function SimilarShows({ showId, type }: SimilarShowsProps) {
   const [shows, setShows] = useState<Show[]>([]);
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
     const fetchSimilar = async () => {
       try {
-        const response = await fetch(`/api/shows/${showId}/similar`);
+        const response = await fetch(`/api/shows/${showId}/similar?type=${type}`);
         if (response.ok) {
           const data = await response.json();
           setShows(data.results?.slice(0, 8) || []);
@@ -63,7 +64,7 @@ export default function SimilarShows({ showId }: SimilarShowsProps) {
           return (
             <Link
               key={show.id}
-              href={`/show-detail/${show.id}`}
+              href={`/show-details/${type}/${show.id}`}
               className="flex-shrink-0 group relative"
             >
               <div className="relative w-36 h-54 rounded-lg overflow-hidden bg-gray-800">
