@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 
 interface Season {
   id: number;
   season_number: number;
   name: string;
-  poster_path?: string;
+  poster_path?: string | null;
   episode_count: number;
   air_date?: string;
   overview?: string;
@@ -24,12 +23,20 @@ export default function SeasonsSection({ showId, type }: SeasonsSectionProps) {
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
+    if (type !== 'tv') {
+      setLoading(false);
+      return;
+    }
+    
     const fetchSeasons = async () => {
       try {
-        const response = await fetch(`/api/shows/${showId}/seasons?type=${type}`);
+        const tmdbApiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY || '7d621a3d1e24addb7b6ea9bf8117e683';
+        const response = await fetch(
+          `https://api.themoviedb.org/3/tv/${showId}?api_key=${tmdbApiKey}`
+        );
         if (response.ok) {
           const data = await response.json();
-          setSeasons(data);
+          setSeasons(data.seasons || []);
         }
       } catch (error) {
         console.error('Error fetching seasons:', error);
@@ -39,83 +46,42 @@ export default function SeasonsSection({ showId, type }: SeasonsSectionProps) {
     };
     
     fetchSeasons();
-  }, [showId]);
+  }, [showId, type]);
   
-  if (loading) {
-    return (
-      <div className="animate-pulse">
-        <div className="h-8 bg-gray-700 rounded w-32 mb-4"></div>
-        <div className="flex gap-4 overflow-x-auto">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="flex-shrink-0 w-48 h-72 bg-gray-700 rounded-lg"></div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-  
-  if (!seasons.length) return null;
-  
-  const getSeasonStatus = (airDate?: string) => {
-    if (!airDate) return null;
-    const date = new Date(airDate);
-    const now = new Date();
-    if (date > now) {
-      return `Coming ${date.getFullYear()}`;
-    }
-    return null;
-  };
+  if (type !== 'tv' || loading || !seasons.length) return null;
   
   return (
-    <div>
-      <h2 className="text-2xl font-semibold text-white mb-4">Seasons</h2>
-      <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-gray-600">
-        {seasons.map((season) => {
-          const status = getSeasonStatus(season.air_date);
-          
-          return (
-            <Link
-              key={season.id}
-              href={`/show-details/tv/${showId}/season/${season.season_number}`}
-              className="flex-shrink-0 group"
-            >
-              <div className="relative w-48 h-72 rounded-lg overflow-hidden bg-gray-800">
-                {season.poster_path ? (
-                  <Image
-                    src={`https://image.tmdb.org/t/p/w342${season.poster_path}`}
-                    alt={season.name}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gray-800">
-                    <span className="text-gray-500">No Image</span>
-                  </div>
-                )}
-                
-                {status && (
-                  <div className="absolute top-2 right-2 px-2 py-1 bg-accent text-white text-xs font-semibold rounded">
-                    {status}
-                  </div>
-                )}
-                
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              </div>
+    <div className="bg-white rounded-lg p-6 shadow-sm">
+      <h3 className="text-lg font-semibold text-gray-900 mb-4">Seasons</h3>
+      <div className="flex gap-4 overflow-x-auto pb-2 -mx-6 px-6">
+        {seasons.map((season) => (
+          <div
+            key={season.id}
+            className="flex-shrink-0 group cursor-pointer"
+          >
+            <div className="relative w-36 h-52 rounded-lg overflow-hidden bg-gray-200">
+              {season.poster_path ? (
+                <Image
+                  src={`https://image.tmdb.org/t/p/w342${season.poster_path}`}
+                  alt={season.name}
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-gray-300">
+                  <span className="text-gray-500 text-sm text-center px-2">{season.name}</span>
+                </div>
+              )}
               
-              <div className="mt-3">
-                <h3 className="text-white font-medium group-hover:text-accent transition-colors">
-                  {season.name}
-                </h3>
-                <p className="text-sm text-gray-400">
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3">
+                <h4 className="text-white font-medium text-sm">{season.name}</h4>
+                <p className="text-gray-300 text-xs">
                   {season.episode_count} Episodes
-                  {season.air_date && (
-                    <span> • {new Date(season.air_date).getFullYear()}</span>
-                  )}
                 </p>
               </div>
-            </Link>
-          );
-        })}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

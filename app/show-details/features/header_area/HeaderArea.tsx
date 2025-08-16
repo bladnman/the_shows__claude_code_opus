@@ -18,62 +18,86 @@ interface HeaderAreaProps {
 
 export default function HeaderArea({ show }: HeaderAreaProps) {
   const handleWatchTrailer = () => openTrailer(show.trailer_key);
+  const userScore = show.vote_average ? Math.round(show.vote_average * 10) : 0;
   
   return (
-    <div className="relative w-full h-[500px] md:h-[600px] overflow-hidden">
+    <div className="relative w-full h-[400px] md:h-[500px] overflow-hidden bg-black">
       {show.backdrop_path && (
         <Image
           src={`https://image.tmdb.org/t/p/original${show.backdrop_path}`}
           alt={show.title}
           fill
-          className="object-cover"
+          className="object-cover opacity-80"
           priority
         />
       )}
       
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
       
-      <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12">
-        <div className="container mx-auto">
-          <h1 className="text-4xl md:text-6xl font-bold text-white mb-4">
+      <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-3xl md:text-5xl font-bold text-white mb-3">
             {show.title}
           </h1>
           
           {show.overview && (
-            <p className="text-lg md:text-xl text-gray-200 max-w-3xl line-clamp-3 mb-6">
+            <p className="text-base md:text-lg text-gray-200 max-w-2xl line-clamp-2 mb-5">
               {show.overview}
             </p>
           )}
           
-          <div className="flex flex-wrap gap-4 mb-6">
-            {show.trailer_key && (
-              <button
-                onClick={handleWatchTrailer}
-                className="flex items-center gap-2 px-6 py-3 bg-accent text-white rounded-lg hover:bg-accent/90 transition-all duration-300"
-              >
-                <Play size={20} />
-                Watch Trailer
-              </button>
+          <div className="flex items-center gap-6 mb-5">
+            <div className="flex items-center gap-4">
+              <div className="relative w-16 h-16">
+                <svg className="w-16 h-16 transform -rotate-90">
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="28"
+                    stroke="#333"
+                    strokeWidth="4"
+                    fill="none"
+                  />
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="28"
+                    stroke="#FF2600"
+                    strokeWidth="4"
+                    fill="none"
+                    strokeDasharray={`${userScore * 1.76} 176`}
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="text-white font-bold text-lg">{userScore}</span>
+                </div>
+              </div>
+              <span className="text-white text-sm">User<br/>Score</span>
+            </div>
+            
+            {show.critics_score && (
+              <div className="flex items-center gap-2">
+                <span className="text-3xl font-bold text-white">{show.critics_score}%</span>
+                <span className="text-white text-sm">Critics</span>
+              </div>
             )}
           </div>
           
-          <div className="flex gap-6">
-            {show.vote_average && (
-              <div className="flex flex-col">
-                <span className="text-sm text-muted-foreground">User Score</span>
-                <span className="text-2xl font-bold text-accent">
-                  {show.vote_average.toFixed(1)}
-                </span>
-              </div>
-            )}
+          <div className="flex gap-3">
+            <button className="px-5 py-2.5 bg-accent text-white rounded-md hover:bg-accent/90 transition-colors flex items-center gap-2">
+              <span className="text-lg">+</span>
+              Add to List
+            </button>
             
-            {show.critics_score && (
-              <div className="flex flex-col">
-                <span className="text-sm text-muted-foreground">Critics Score</span>
-                <span className="text-2xl font-bold text-accent">
-                  {show.critics_score}%
-                </span>
-              </div>
+            {show.trailer_key && (
+              <button
+                onClick={handleWatchTrailer}
+                className="px-5 py-2.5 bg-gray-700 text-white rounded-md hover:bg-gray-600 transition-colors flex items-center gap-2"
+              >
+                <Play size={18} />
+                Watch Trailer
+              </button>
             )}
           </div>
         </div>
