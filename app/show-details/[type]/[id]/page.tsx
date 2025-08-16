@@ -1,6 +1,3 @@
-import { notFound } from 'next/navigation'
-import { tmdb, ShowDetails } from '@/lib/api/tmdb_client'
-import { tmdbCache } from '@/lib/cache/tmdb_cache'
 import HeaderArea from '../../features/header_area/HeaderArea'
 import InfoProduction from '../../features/info_production/InfoProduction'
 import ShowActions from '../../features/show_actions/ShowActions'
@@ -9,6 +6,8 @@ import CastSection from '../../features/cast_section/CastSection'
 import WhereToWatch from '../../features/where_to_watch/WhereToWatch'
 import RecommendedShows from '../../features/recommended_shows/RecommendedShows'
 import SimilarShows from '../../features/similar_shows/SimilarShows'
+import { useShowDetails } from './hooks/use_show_details'
+import { transformShowData } from './utils/transform_show_data'
 
 interface ShowDetailsPageProps {
   params: Promise<{
@@ -19,40 +18,11 @@ interface ShowDetailsPageProps {
 
 export default async function ShowDetailsPage({ params }: ShowDetailsPageProps) {
   const { type, id } = await params
-  const showId = parseInt(id)
-  
-  if (isNaN(showId)) {
-    notFound()
-  }
-  
-  const cacheKey = `/${type}/${showId}`
-  const cacheParams = {}
-  
-  let show = await tmdbCache.get<ShowDetails>(cacheKey, cacheParams)
-  
-  if (!show) {
-    try {
-      if (type === 'movie') {
-        show = await tmdb.getMovieDetails(showId)
-      } else {
-        show = await tmdb.getTVDetails(showId)
-      }
-      await tmdbCache.set(cacheKey, cacheParams, show)
-    } catch (error) {
-      notFound()
-    }
-  }
-  
-  const showData = {
-    ...show,
-    type,
-    id: showId.toString(),
-    title: show.title || show.name || 'Untitled',
-    critics_score: Math.round((show.vote_average || 0) * 10),
-  }
+  const { show, showId } = await useShowDetails(type, id)
+  const showData = transformShowData(show, type, showId)
   
   return (
-    <div className="min-h-screen bg-black -mx-4 -mt-4">
+    <div className="min-h-screen bg-background -mx-4 -mt-4">
       <HeaderArea show={showData} />
       
       <div className="container mx-auto px-4 py-8 space-y-12">
@@ -60,9 +30,9 @@ export default async function ShowDetailsPage({ params }: ShowDetailsPageProps) 
           showId={showId}
           mediaType={type}
           title={showData.title}
-          posterPath={show.poster_path}
-          releaseDate={show.release_date || show.first_air_date}
-          overview={show.overview}
+          posterPath={show.poster_path ?? null}
+          releaseDate={show.release_date || show.first_air_date || null}
+          overview={show.overview ?? null}
         />
         
         <InfoProduction show={showData} />

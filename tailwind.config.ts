@@ -13,9 +13,9 @@ const config: Config = {
     extend: {
       colors: tokens.colors,
       spacing: tokens.spacing,
-      fontSize: tokens.typography.fontSize,
+      fontSize: tokens.typography.fontSize as any,
       fontWeight: tokens.typography.fontWeight,
-      fontFamily: tokens.typography.fontFamily,
+      fontFamily: tokens.typography.fontFamily as any,
       borderRadius: tokens.borderRadius,
       boxShadow: tokens.shadows,
       screens: tokens.breakpoints,

@@ -83,9 +83,9 @@ export default function WhereToWatch({ showId, type }: WhereToWatchProps) {
     <div>
       <h2 className="text-2xl font-semibold text-white mb-4">Where to Watch</h2>
       
-      {providers.flatrate?.length > 0 && renderProviders(providers.flatrate, 'Stream')}
-      {providers.rent?.length > 0 && renderProviders(providers.rent, 'Rent')}
-      {providers.buy?.length > 0 && renderProviders(providers.buy, 'Buy')}
+      {providers.flatrate && providers.flatrate.length > 0 && renderProviders(providers.flatrate, 'Stream')}
+      {providers.rent && providers.rent.length > 0 && renderProviders(providers.rent, 'Rent')}
+      {providers.buy && providers.buy.length > 0 && renderProviders(providers.buy, 'Buy')}
     </div>
   );
 }

@@ -57,7 +57,7 @@ export default function InfoProduction({ show }: InfoProductionProps) {
                     >
                       {genre.name}
                     </Link>
-                    {index < show.genres.length - 1 && ', '}
+                    {index < show.genres!.length - 1 && ', '}
                   </span>
                 ))}
               </span>
@@ -76,7 +76,7 @@ export default function InfoProduction({ show }: InfoProductionProps) {
                     >
                       {creator.name}
                     </Link>
-                    {index < show.created_by.length - 1 && ', '}
+                    {index < show.created_by!.length - 1 && ', '}
                   </span>
                 ))}
               </span>
@@ -95,7 +95,7 @@ export default function InfoProduction({ show }: InfoProductionProps) {
                     >
                       {network.name}
                     </Link>
-                    {index < show.networks.length - 1 && ', '}
+                    {index < show.networks!.length - 1 && ', '}
                   </span>
                 ))}
               </span>
@@ -140,7 +140,7 @@ export default function InfoProduction({ show }: InfoProductionProps) {
                     >
                       {company.name}
                     </Link>
-                    {index < show.production_companies.length - 1 && ', '}
+                    {index < show.production_companies!.length - 1 && ', '}
                   </span>
                 ))}
               </span>
