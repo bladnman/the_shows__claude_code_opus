@@ -6,7 +6,10 @@
     "dev": "next dev --turbopack -p 5001",
     "build": "next build",
     "start": "next start -p 5001",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.1",
