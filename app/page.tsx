@@ -1,29 +1,109 @@
-import { Suspense } from 'react'
-import TrendingSection from './features/trending_section/TrendingSection'
-import PopularSection from './features/popular_section/PopularSection'
-import NowPlayingSection from './features/now_playing_section/NowPlayingSection'
+'use client';
 
-export default function HomePage() {
+import { useState, useEffect } from 'react';
+import HeroCarousel from './components/hero_carousel/HeroCarousel';
+import ExcitementSection from './components/excitement_sections/ExcitementSection';
+
+export default function DiscoverPage() {
+  const [showType, setShowType] = useState<'trending' | 'popular'>('trending');
+  const [heroShows, setHeroShows] = useState([]);
+  const [highlyExcitedShows, setHighlyExcitedShows] = useState([]);
+  const [excitedShows, setExcitedShows] = useState([]);
+  const [onListShows, setOnListShows] = useState([]);
+  const [historyShows, setHistoryShows] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchShows = async () => {
+      try {
+        const apiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY || '7d621a3d1e24addb7b6ea9bf8117e683';
+        
+        // Fetch hero carousel shows
+        const heroEndpoint = showType === 'trending' 
+          ? `https://api.themoviedb.org/3/trending/all/day?api_key=${apiKey}`
+          : `https://api.themoviedb.org/3/movie/popular?api_key=${apiKey}`;
+        
+        const heroRes = await fetch(heroEndpoint);
+        const heroData = await heroRes.json();
+        setHeroShows(heroData.results?.slice(0, 5) || []);
+        
+        // Fetch different categories for excitement sections
+        const [highlyExcitedRes, excitedRes, onListRes, historyRes] = await Promise.all([
+          fetch(`https://api.themoviedb.org/3/movie/top_rated?api_key=${apiKey}`),
+          fetch(`https://api.themoviedb.org/3/tv/popular?api_key=${apiKey}`),
+          fetch(`https://api.themoviedb.org/3/movie/upcoming?api_key=${apiKey}`),
+          fetch(`https://api.themoviedb.org/3/movie/now_playing?api_key=${apiKey}`)
+        ]);
+        
+        const [highlyExcitedData, excitedData, onListData, historyData] = await Promise.all([
+          highlyExcitedRes.json(),
+          excitedRes.json(),
+          onListRes.json(),
+          historyRes.json()
+        ]);
+        
+        setHighlyExcitedShows(highlyExcitedData.results?.slice(0, 6) || []);
+        setExcitedShows(excitedData.results?.slice(0, 8) || []);
+        setOnListShows(onListData.results?.slice(0, 10) || []);
+        setHistoryShows(historyData.results?.slice(0, 10) || []);
+        
+      } catch (error) {
+        console.error('Error fetching shows:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchShows();
+  }, [showType]);
+
+  const toggleShowType = () => {
+    setShowType(prev => prev === 'trending' ? 'popular' : 'trending');
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-gray-500">Loading...</div>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-8">
-      <section>
-        <h1 className="text-4xl font-bold mb-2">The Shows</h1>
-        <p className="text-muted-foreground">
-          Discover, track, and rate your favorite movies and TV shows
-        </p>
-      </section>
+    <div className="min-h-screen bg-gray-50">
+      {/* Hero Carousel */}
+      <HeroCarousel 
+        shows={heroShows} 
+        showType={showType}
+        onToggle={toggleShowType}
+      />
       
-      <Suspense fallback={<div>Loading trending...</div>}>
-        <TrendingSection />
-      </Suspense>
-      
-      <Suspense fallback={<div>Loading popular...</div>}>
-        <PopularSection />
-      </Suspense>
-      
-      <Suspense fallback={<div>Loading now playing...</div>}>
-        <NowPlayingSection />
-      </Suspense>
+      {/* Content Sections */}
+      <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
+        <ExcitementSection
+          title="Highly Excited"
+          shows={highlyExcitedShows}
+          level="highly-excited"
+        />
+        
+        <ExcitementSection
+          title="Excited"
+          shows={excitedShows}
+          level="excited"
+        />
+        
+        <ExcitementSection
+          title="On List"
+          shows={onListShows}
+          level="on-list"
+        />
+        
+        <ExcitementSection
+          title="History"
+          shows={historyShows}
+          level="history"
+        />
+      </div>
     </div>
-  )
+  );
 }
