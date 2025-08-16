@@ -5,16 +5,17 @@ const ShowSchema = z.object({
   id: z.number(),
   title: z.string().optional(),
   name: z.string().optional(),
-  overview: z.string().nullable(),
-  poster_path: z.string().nullable(),
-  backdrop_path: z.string().nullable(),
+  overview: z.string().nullable().optional(),
+  poster_path: z.string().nullable().optional(),
+  backdrop_path: z.string().nullable().optional(),
   release_date: z.string().optional(),
   first_air_date: z.string().optional(),
-  vote_average: z.number(),
-  vote_count: z.number(),
-  popularity: z.number(),
+  vote_average: z.number().optional().default(0),
+  vote_count: z.number().optional().default(0),
+  popularity: z.number().optional().default(0),
   genre_ids: z.array(z.number()).optional(),
-  media_type: z.enum(['movie', 'tv']).optional(),
+  media_type: z.enum(['movie', 'tv', 'person']).optional(),
+  known_for: z.array(z.any()).optional(), // for person results
 })
 
 const SearchResultsSchema = z.object({
@@ -33,6 +34,7 @@ const ShowDetailsSchema = ShowSchema.extend({
   number_of_seasons: z.number().optional(),
   number_of_episodes: z.number().optional(),
   status: z.string().optional(),
+  trailer_key: z.string().nullable().optional(),
 })
 
 export type Show = z.infer<typeof ShowSchema>
@@ -62,7 +64,10 @@ export class TMDBClient {
     const { data } = await this.client.get('/search/multi', {
       params: { query, page },
     })
-    return SearchResultsSchema.parse(data)
+    const parsed = SearchResultsSchema.parse(data)
+    // Filter out person results, keep only movies and TV shows
+    parsed.results = parsed.results.filter(item => item.media_type !== 'person')
+    return parsed
   }
   
   async searchMovies(query: string, page = 1): Promise<SearchResults> {
@@ -125,13 +130,37 @@ export class TMDBClient {
   }
   
   async getMovieDetails(id: number): Promise<ShowDetails> {
-    const { data } = await this.client.get(`/movie/${id}`)
-    return ShowDetailsSchema.parse({ ...data, media_type: 'movie' })
+    const [details, videos] = await Promise.all([
+      this.client.get(`/movie/${id}`),
+      this.client.get(`/movie/${id}/videos`)
+    ])
+    
+    const trailer = videos.data.results?.find(
+      (v: any) => v.type === 'Trailer' && v.site === 'YouTube'
+    ) || videos.data.results?.[0]
+    
+    return ShowDetailsSchema.parse({ 
+      ...details.data, 
+      media_type: 'movie',
+      trailer_key: trailer?.key || null
+    })
   }
   
   async getTVDetails(id: number): Promise<ShowDetails> {
-    const { data } = await this.client.get(`/tv/${id}`)
-    return ShowDetailsSchema.parse({ ...data, media_type: 'tv' })
+    const [details, videos] = await Promise.all([
+      this.client.get(`/tv/${id}`),
+      this.client.get(`/tv/${id}/videos`)
+    ])
+    
+    const trailer = videos.data.results?.find(
+      (v: any) => v.type === 'Trailer' && v.site === 'YouTube'
+    ) || videos.data.results?.[0]
+    
+    return ShowDetailsSchema.parse({ 
+      ...details.data, 
+      media_type: 'tv',
+      trailer_key: trailer?.key || null
+    })
   }
   
   getImageUrl(path: string | null, size: 'w200' | 'w300' | 'w500' | 'original' = 'w500'): string | null {

@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
 import Image from 'next/image';
-import { Play, Plus, Check } from 'lucide-react';
+import { Play } from 'lucide-react';
 
 interface HeaderAreaProps {
   show: {
@@ -17,12 +16,6 @@ interface HeaderAreaProps {
 }
 
 export default function HeaderArea({ show }: HeaderAreaProps) {
-  const [isInList, setIsInList] = useState(false);
-  
-  const handleAddToList = () => {
-    setIsInList(!isInList);
-  };
-  
   const handleWatchTrailer = () => {
     if (show.trailer_key) {
       window.open(`https://www.youtube.com/watch?v=${show.trailer_key}`, '_blank');
@@ -54,14 +47,6 @@ export default function HeaderArea({ show }: HeaderAreaProps) {
           </p>
           
           <div className="flex flex-wrap gap-4 mb-6">
-            <button
-              onClick={handleAddToList}
-              className="flex items-center gap-2 px-6 py-3 bg-white/20 backdrop-blur-sm text-white rounded-lg hover:bg-white/30 transition-colors"
-            >
-              {isInList ? <Check size={20} /> : <Plus size={20} />}
-              {isInList ? 'Added to List' : 'Add to List'}
-            </button>
-            
             {show.trailer_key && (
               <button
                 onClick={handleWatchTrailer}

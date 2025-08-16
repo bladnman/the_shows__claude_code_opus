@@ -42,7 +42,7 @@ export default function ShowCard({ show }: ShowCardProps) {
             <span className="text-xs text-muted-foreground">
               {year || 'TBA'}
             </span>
-            {show.vote_average > 0 && (
+            {show.vote_average && show.vote_average > 0 && (
               <div className="flex items-center gap-1">
                 <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
                 <span className="text-xs">{show.vote_average.toFixed(1)}</span>

@@ -2,8 +2,9 @@ import { NextResponse } from 'next/server';
 
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   try {
     const tmdbApiKey = process.env.TMDB_API_KEY;
     
@@ -12,7 +13,7 @@ export async function GET(
     }
     
     const response = await fetch(
-      `https://api.themoviedb.org/3/tv/${params.id}?api_key=${tmdbApiKey}`,
+      `https://api.themoviedb.org/3/tv/${id}?api_key=${tmdbApiKey}`,
       { next: { revalidate: 3600 } }
     );
     

@@ -19,7 +19,7 @@ model User {
 
 model Show {
   id          String   @id @default(cuid())
-  tmdbId      Int      @unique
+  tmdbId      Int
   mediaType   String   // "movie" or "tv"
   title       String
   posterPath  String?

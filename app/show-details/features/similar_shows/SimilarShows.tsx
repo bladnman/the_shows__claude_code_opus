@@ -27,7 +27,10 @@ export default function SimilarShows({ showId, type }: SimilarShowsProps) {
         const response = await fetch(`/api/shows/${showId}/similar?type=${type}`);
         if (response.ok) {
           const data = await response.json();
+          console.log('Similar shows data:', data);
           setShows(data.results?.slice(0, 8) || []);
+        } else {
+          console.error('Failed to fetch similar shows:', response.status);
         }
       } catch (error) {
         console.error('Error fetching similar shows:', error);
@@ -37,7 +40,7 @@ export default function SimilarShows({ showId, type }: SimilarShowsProps) {
     };
     
     fetchSimilar();
-  }, [showId]);
+  }, [showId, type]);
   
   if (loading) {
     return (
@@ -45,7 +48,7 @@ export default function SimilarShows({ showId, type }: SimilarShowsProps) {
         <div className="h-8 bg-gray-700 rounded w-40 mb-4"></div>
         <div className="flex gap-4 overflow-x-auto">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="flex-shrink-0 w-36 h-54 bg-gray-700 rounded-lg"></div>
+            <div key={i} className="flex-shrink-0 w-36 h-[216px] bg-gray-700 rounded-lg"></div>
           ))}
         </div>
       </div>
@@ -67,7 +70,7 @@ export default function SimilarShows({ showId, type }: SimilarShowsProps) {
               href={`/show-details/${type}/${show.id}`}
               className="flex-shrink-0 group relative"
             >
-              <div className="relative w-36 h-54 rounded-lg overflow-hidden bg-gray-800">
+              <div className="relative w-36 h-[216px] rounded-lg overflow-hidden bg-gray-800">
                 {show.poster_path ? (
                   <Image
                     src={`https://image.tmdb.org/t/p/w342${show.poster_path}`}
