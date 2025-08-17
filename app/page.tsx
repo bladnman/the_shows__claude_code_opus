@@ -16,7 +16,10 @@ export default function DiscoverPage() {
   useEffect(() => {
     const fetchShows = async () => {
       try {
-        const apiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY || '7d621a3d1e24addb7b6ea9bf8117e683';
+        const apiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY;
+        if (!apiKey) {
+          throw new Error('TMDB API key is not configured');
+        }
         
         // Fetch hero carousel shows
         const heroEndpoint = showType === 'trending' 

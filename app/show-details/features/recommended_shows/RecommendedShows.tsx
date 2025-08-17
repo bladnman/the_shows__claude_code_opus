@@ -23,7 +23,10 @@ export default function RecommendedShows({ showId, type }: RecommendedShowsProps
   useEffect(() => {
     const fetchRecommendations = async () => {
       try {
-        const tmdbApiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY || '7d621a3d1e24addb7b6ea9bf8117e683';
+        const tmdbApiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY;
+        if (!tmdbApiKey) {
+          throw new Error('TMDB API key is not configured');
+        }
         const response = await fetch(
           `https://api.themoviedb.org/3/${type}/${showId}/recommendations?api_key=${tmdbApiKey}`
         );
